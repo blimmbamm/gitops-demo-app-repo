@@ -1,0 +1,2 @@
+# Force LF for shell scripts (needed for bash on Windows/WSL)
+*.sh text eol=lf
