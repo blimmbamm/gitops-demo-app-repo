@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Starts PostgreSQL via Testcontainers and the NestJS API in watch mode in a single process (so Ctrl+C stops both cleanly). Connection settings are written to `.env.development.local` (gitignored).
+Starts PostgreSQL via Testcontainers and the NestJS API in watch mode in a single process (so Ctrl+C stops both cleanly). Connection settings are written to `.env.development.local` (gitignored), including `SEED_DEV_DATA=true` so sample products are inserted on startup.
 
 If a previous run left port 3000 or containers behind:
 
@@ -107,3 +107,5 @@ You can also exercise the same endpoints with Postman or any HTTP client.
 ## Environment
 
 See [`.env.example`](.env.example). For local work, prefer `npm run db:start` / `npm run dev`, which generate `.env.development.local` automatically.
+
+`SEED_DEV_DATA=true` (set by the Dev-DB scripts) loads a few sample products after TypeORM creates the schema. Leave this unset or `false` in automated tests so Testcontainers-based suites stay empty unless a test inserts its own fixtures.

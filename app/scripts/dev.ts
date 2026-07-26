@@ -57,7 +57,7 @@ async function main(): Promise<void> {
   });
 }
 
-main().catch(async (error) => {
+main().catch((error) => {
   console.error('Failed to start development environment:', error);
   process.exit(1);
 });

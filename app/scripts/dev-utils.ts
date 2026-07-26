@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { promisify } from 'node:util';
 import { writeFileSync, unlinkSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -6,7 +6,6 @@ import {
   PostgreSqlContainer,
   type StartedPostgreSqlContainer,
 } from '@testcontainers/postgresql';
-import { spawn, type ChildProcess } from 'node:child_process';
 
 const execFileAsync = promisify(execFile);
 
@@ -18,7 +17,6 @@ export const API_PORT = 3000;
 export async function removeLabeledContainers(): Promise<void> {
   const filters = [
     [`label=${DEV_DB_LABEL}=true`],
-    // Catch leftovers from earlier runs (before we added our own label)
     ['label=org.testcontainers=true', 'ancestor=postgres:16-alpine'],
   ];
 
@@ -56,13 +54,10 @@ export async function freePort(port: number): Promise<void> {
     try {
       const { stdout } = await execFileAsync('netstat', ['-ano', '-p', 'tcp']);
       const pids = new Set<string>();
-      // Locale-independent: match ":3000 ... <pid>" on lines that look like listeners
-      // (English LISTENING / German ABHÖREN / etc.)
       for (const line of stdout.split(/\r?\n/)) {
         if (!line.includes(`:${port}`)) continue;
         const parts = line.trim().split(/\s+/);
         if (parts.length < 4) continue;
-        // TCP  local  foreign  state  pid
         const local = parts[1] ?? '';
         const pid = parts[parts.length - 1];
         if (!local.endsWith(`:${port}`)) continue;
@@ -118,6 +113,7 @@ export async function startDevDatabase(): Promise<StartedPostgreSqlContainer> {
     `DB_USER=${container.getUsername()}`,
     `DB_PASSWORD=${container.getPassword()}`,
     `DB_NAME=${container.getDatabase()}`,
+    'SEED_DEV_DATA=true',
     '',
   ].join('\n');
 

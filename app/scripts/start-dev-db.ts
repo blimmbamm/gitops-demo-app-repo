@@ -1,7 +1,4 @@
-import {
-  startDevDatabase,
-  stopDevDatabase,
-} from './dev-utils';
+import { startDevDatabase, stopDevDatabase } from './dev-utils';
 import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 
 async function main(): Promise<void> {
