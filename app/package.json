@@ -12,7 +12,12 @@
     "db:start": "tsx scripts/start-dev-db.ts",
     "dev": "tsx scripts/dev.ts",
     "cleanup": "tsx scripts/cleanup.ts",
-    "smoke": "node scripts/manual/smoke.mjs"
+    "smoke": "node scripts/manual/smoke.mjs",
+    "test": "jest",
+    "test:unit": "jest",
+    "test:integration": "jest --config ./test/jest-integration.json",
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "test:all": "npm run test:unit && npm run test:integration && npm run test:e2e"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.28",
@@ -31,10 +36,16 @@
   "devDependencies": {
     "@nestjs/cli": "^11.0.16",
     "@nestjs/schematics": "^11.0.9",
+    "@nestjs/testing": "^11.1.28",
     "@testcontainers/postgresql": "^12.0.4",
     "@types/express": "^5.0.5",
+    "@types/jest": "^30.0.0",
     "@types/node": "^22.15.30",
+    "@types/supertest": "^7.2.1",
     "concurrently": "^9.2.1",
+    "jest": "^30.4.2",
+    "supertest": "^7.2.2",
+    "ts-jest": "^29.4.12",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
     "wait-on": "^8.0.5"

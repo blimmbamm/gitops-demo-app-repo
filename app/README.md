@@ -92,6 +92,17 @@ BASE_URL=http://localhost:3000 npm run smoke
 
 You can also exercise the same endpoints with Postman or any HTTP client.
 
+## Automated tests
+
+```bash
+npm test                 # unit tests (no Docker)
+npm run test:integration # service + TypeORM against Testcontainers Postgres
+npm run test:e2e         # HTTP API against Testcontainers Postgres
+npm run test:all         # unit → integration → e2e
+```
+
+Unit tests run without Docker. Integration and e2e start their own Postgres containers via Testcontainers (Docker required). They set `DB_*` in-process and force `SEED_DEV_DATA=false`, so they do not touch `.env.development.local` and can run alongside `npm run dev`.
+
 ## Scripts
 
 | Script | Description |
@@ -103,6 +114,10 @@ You can also exercise the same endpoints with Postman or any HTTP client.
 | `npm run build` | Compile to `dist/` |
 | `npm run start:prod` | Run compiled app |
 | `npm run smoke` | Node-based smoke sequence (PowerShell-friendly) |
+| `npm test` / `npm run test:unit` | Unit tests (no Docker) |
+| `npm run test:integration` | Integration tests (Docker / Testcontainers) |
+| `npm run test:e2e` | E2E tests (Docker / Testcontainers) |
+| `npm run test:all` | Run unit, integration, and e2e sequentially |
 
 ## Environment
 
