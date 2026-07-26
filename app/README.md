@@ -1,5 +1,7 @@
 # Product API
 
+blabla
+
 Small NestJS backend with TypeORM, a `Product` entity, and CRUD endpoints. Local PostgreSQL is started via [Testcontainers](https://testcontainers.com/).
 
 ## Prerequisites
