@@ -124,3 +124,52 @@ Unit tests run without Docker. Integration and e2e start their own Postgres cont
 See [`.env.example`](.env.example). For local work, prefer `npm run db:start` / `npm run dev`, which generate `.env.development.local` automatically.
 
 `SEED_DEV_DATA=true` (set by the Dev-DB scripts) loads a few sample products after TypeORM creates the schema. Leave this unset or `false` in automated tests so Testcontainers-based suites stay empty unless a test inserts its own fixtures.
+
+Database connection settings are always supplied at runtime via `DB_*` env vars. They are **not** baked into the container image, so the same image can target local, staging, or production databases.
+
+## Docker
+
+Build a production image from `app/`:
+
+```bash
+cd app
+docker build -t products-api:local .
+```
+
+Run it against a Postgres instance (for example the Dev-DB from `npm run db:start`). On Docker Desktop, use `host.docker.internal` to reach services on the host. Copy `DB_*` from `.env.development.local` (or `.env.example`):
+
+```bash
+docker run --rm -p 3000:3000 \
+  -e DB_HOST=host.docker.internal \
+  -e DB_PORT=<port-from-env> \
+  -e DB_USER=postgres \
+  -e DB_PASSWORD=postgres \
+  -e DB_NAME=products \
+  -e SEED_DEV_DATA=false \
+  products-api:local
+```
+
+Then smoke-test as usual against [http://localhost:3000](http://localhost:3000).
+
+### Image registry and tags
+
+Deployable images are published to **GitHub Container Registry (GHCR)**, not as GitHub Actions artifacts:
+
+- Image: `ghcr.io/<owner>/<repo>/products-api`
+- Example: `ghcr.io/robin/gitops-demo/products-api`
+
+| Tag | Meaning |
+|-----|---------|
+| `sha-<full-git-sha>` | Immutable build from that commit (use this for GitOps pins) |
+| `main` | Floating tag for the latest successful build on `main` |
+
+There is no `latest` tag. Pull requests only **build** the image (no push). Merges to `main` **build and push** both tags above.
+
+After the first publish, the package appears under the repo’s **Packages** on GitHub. To pull a private package locally:
+
+```bash
+echo $CR_PAT | docker login ghcr.io -u USERNAME --password-stdin
+docker pull ghcr.io/<owner>/<repo>/products-api:main
+```
+
+Use a PAT (or `gh auth token`) with `read:packages`.
