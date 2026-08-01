@@ -97,11 +97,14 @@ You can also exercise the same endpoints with Postman or any HTTP client.
 ```bash
 npm test                 # unit tests (no Docker)
 npm run test:integration # service + TypeORM against Testcontainers Postgres
-npm run test:e2e         # HTTP API against Testcontainers Postgres
-npm run test:all         # unit → integration → e2e
+npm run test:e2e         # HTTP API against Testcontainers Postgres (synchronize)
+npm run test:migration   # HTTP CRUD after migration:run only (no synchronize)
+npm run test:all         # unit → integration → e2e → migration
 ```
 
-Unit tests run without Docker. Integration and e2e start their own Postgres containers via Testcontainers (Docker required). They set `DB_*` in-process and force `SEED_DEV_DATA=false`, so they do not touch `.env.development.local` and can run alongside `npm run dev`.
+Unit tests run without Docker. Integration, e2e, and migration suites start their own Postgres containers via Testcontainers (Docker required). They set `DB_*` in-process and force `SEED_DEV_DATA=false`, so they do not touch `.env.development.local` and can run alongside `npm run dev`.
+
+`test:migration` applies TypeORM migrations to an empty database with `TYPEORM_SYNCHRONIZE=false`, then boots the API and runs a CRUD smoke test. That matches the staging/prod schema path and is included in PR CI via `test:all`.
 
 ## Scripts
 
@@ -116,16 +119,50 @@ Unit tests run without Docker. Integration and e2e start their own Postgres cont
 | `npm run smoke` | Node-based smoke sequence (PowerShell-friendly) |
 | `npm test` / `npm run test:unit` | Unit tests (no Docker) |
 | `npm run test:integration` | Integration tests (Docker / Testcontainers) |
-| `npm run test:e2e` | E2E tests (Docker / Testcontainers) |
-| `npm run test:all` | Run unit, integration, and e2e sequentially |
+| `npm run test:e2e` | E2E tests (Docker / Testcontainers, synchronize) |
+| `npm run test:migration` | Migration-path CRUD (Docker, migrations only) |
+| `npm run test:all` | Run unit, integration, e2e, and migration sequentially |
+| `npm run migration:show` | Show migration status |
+| `npm run migration:run` | Run pending TypeORM migrations |
+| `npm run migration:revert` | Revert last TypeORM migration |
+| `npm run migration:generate` | Generate migration from entity changes |
 
 ## Environment
 
-See [`.env.example`](.env.example). For local work, prefer `npm run db:start` / `npm run dev`, which generate `.env.development.local` automatically.
+See [`.env.example`](.env.example). For local work, prefer `npm run db:start` / `npm run dev`, which generate `.env.development.local` automatically (including `TYPEORM_SYNCHRONIZE=true`).
 
 `SEED_DEV_DATA=true` (set by the Dev-DB scripts) loads a few sample products after TypeORM creates the schema. Leave this unset or `false` in automated tests so Testcontainers-based suites stay empty unless a test inserts its own fixtures.
 
+`TYPEORM_SYNCHRONIZE=true` is for local/Testcontainers only. Staging and production must keep it unset/`false` and apply schema via migrations.
+
 Database connection settings are always supplied at runtime via `DB_*` env vars. They are **not** baked into the container image, so the same image can target local, staging, or production databases.
+
+## Staging / production databases
+
+Persistent Postgres instances that simulate managed DBs outside Kubernetes live in [`../databases`](../databases). See that README for Compose setup (`postgres-staging` on host port `5433`, `postgres-prod` on `5434`).
+
+## Migrations (TypeORM)
+
+Schema for staging/prod is versioned under `src/migrations/` and applied with the TypeORM CLI (not NestJS). Local/test still uses `synchronize` via `TYPEORM_SYNCHRONIZE=true`.
+
+```bash
+cd app
+
+# Against staging (PowerShell) — use credentials from databases/.env
+$env:DB_HOST="localhost"
+$env:DB_PORT="5433"
+$env:DB_USER="staging"
+$env:DB_PASSWORD="staging_secret_change_me"
+$env:DB_NAME="products"
+npm run migration:run
+```
+
+| Script | Description |
+|--------|-------------|
+| `npm run migration:show` | List pending / executed migrations |
+| `npm run migration:run` | Apply pending migrations |
+| `npm run migration:revert` | Revert the last migration |
+| `npm run migration:generate -- src/migrations/Name` | Generate a migration from entity diff (needs a live DB) |
 
 ## Docker
 
