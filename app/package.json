@@ -13,11 +13,17 @@
     "dev": "tsx scripts/dev.ts",
     "cleanup": "tsx scripts/cleanup.ts",
     "smoke": "node scripts/manual/smoke.mjs",
+    "typeorm": "tsx ./node_modules/typeorm/cli.js",
+    "migration:generate": "npm run typeorm -- migration:generate -d src/data-source.ts",
+    "migration:run": "npm run typeorm -- migration:run -d src/data-source.ts",
+    "migration:revert": "npm run typeorm -- migration:revert -d src/data-source.ts",
+    "migration:show": "npm run typeorm -- migration:show -d src/data-source.ts",
     "test": "jest",
     "test:unit": "jest",
     "test:integration": "jest --config ./test/jest-integration.json",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "test:all": "npm run test:unit && npm run test:integration && npm run test:e2e"
+    "test:migration": "jest --config ./test/jest-migration.json",
+    "test:all": "npm run test:unit && npm run test:integration && npm run test:e2e && npm run test:migration"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.28",

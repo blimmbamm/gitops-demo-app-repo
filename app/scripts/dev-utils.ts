@@ -114,6 +114,7 @@ export async function startDevDatabase(): Promise<StartedPostgreSqlContainer> {
     `DB_PASSWORD=${container.getPassword()}`,
     `DB_NAME=${container.getDatabase()}`,
     'SEED_DEV_DATA=true',
+    'TYPEORM_SYNCHRONIZE=true',
     '',
   ].join('\n');
 

@@ -38,7 +38,7 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Run unit, integration, and e2e tests
+      - name: Run unit, integration, e2e, and migration tests
         run: npm run test:all
 
   build-image:

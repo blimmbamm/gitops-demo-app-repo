@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProductsModule } from './products/products.module';
 import { Product } from './products/product.entity';
+import { InitialSchema1754050000000 } from './migrations/1754050000000-InitialSchema';
 
 @Module({
   imports: [
@@ -21,7 +22,10 @@ import { Product } from './products/product.entity';
         password: config.getOrThrow<string>('DB_PASSWORD'),
         database: config.getOrThrow<string>('DB_NAME'),
         entities: [Product],
-        synchronize: true,
+        migrations: [InitialSchema1754050000000],
+        migrationsRun: false,
+        // Local/Testcontainers only. Staging/Prod must use TypeORM migrations.
+        synchronize: config.get<string>('TYPEORM_SYNCHRONIZE') === 'true',
       }),
     }),
     ProductsModule,
