@@ -40,3 +40,24 @@ jobs:
 
       - name: Run unit, integration, and e2e tests
         run: npm run test:all
+
+  build-image:
+    name: Build image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./app
+          push: false
+          tags: products-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
